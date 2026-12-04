@@ -1,5 +1,9 @@
 #include "editor_window.hpp"
 
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
 #include <cstring>
 #include <memory>
 #include <string>
@@ -43,6 +47,13 @@ namespace {
 
 using E = EditorWindow;
 using Then = std::function<void()>;
+
+// Hands freed heap pages back to the OS, e.g. after a big file is replaced or closed.
+void release_memory() {
+#ifdef __GLIBC__
+  malloc_trim(0);
+#endif
+}
 
 // Runs `fn(e)` later only if the window still exists.
 template <typename Fn>
@@ -157,6 +168,7 @@ void set_text(E* e, const char* data, gsize len) {
   gtk_text_buffer_place_cursor(e->buf, &start);
   gtk_text_buffer_set_modified(e->buf, FALSE);
   gtk_text_view_scroll_mark_onscreen(e->view, gtk_text_buffer_get_insert(e->buf));
+  release_memory();  // the previous document's text
 }
 
 void load(E* e, GFile* file) {
@@ -386,6 +398,7 @@ void on_destroy(GtkWidget* win, gpointer data) {
   if (e->file) g_object_unref(e->file);
   if (e->font) pango_font_description_free(e->font);
   delete e;
+  release_memory();
 }
 
 // ------------------------------------------------------------ construction

@@ -4,6 +4,9 @@
 // light/dark scheme, stylesheet, and editor windows.
 
 #include <gtk/gtk.h>
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
 
 #include <algorithm>
 #include <cstdlib>
@@ -378,7 +381,13 @@ void on_open(GApplication*, GFile** files, int n, const char*, gpointer) {
 }  // namespace
 
 int main(int argc, char** argv) {
+#ifdef __GLIBC__
+  mallopt(M_ARENA_MAX, 2);  // GTK's worker threads would otherwise each get their own heap
+#endif
   A.settings.load();
+  // The CPU renderer skips loading the GPU drivers, which are most of a GTK 4 app's memory.
+  // An explicit GSK_RENDERER in the environment still wins.
+  if (!A.settings.gpu_rendering) g_setenv("GSK_RENDERER", "cairo", FALSE);
   A.app = gtk_application_new(kAppId, G_APPLICATION_HANDLES_OPEN);
   g_signal_connect(A.app, "startup", G_CALLBACK(on_startup), nullptr);
   g_signal_connect(A.app, "shutdown", G_CALLBACK(on_shutdown), nullptr);

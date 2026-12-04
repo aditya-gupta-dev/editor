@@ -48,6 +48,11 @@ Everything else is in the menu (F10): line numbers, current-line highlight,
 status bar, theme (Follow System / Light / Dark), indentation, and font.
 Settings are kept in `~/.config/editor/settings.ini`.
 
+It renders on the CPU by default, which keeps it around 50 MB (about 20 MB of
+it unique to the editor; the rest is GTK libraries shared with other apps).
+GPU rendering loads the graphics drivers and roughly doubles that; turn it on
+with `gpu_rendering=true` in the settings file, or `GSK_RENDERER=ngl editor`.
+
 ## Where the colors come from
 
 In this order: `~/.config/gtk-4.0/gtk.css`, then `~/.config/gtk-3.0/gtk.css`

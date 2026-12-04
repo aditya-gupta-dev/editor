@@ -20,6 +20,9 @@ struct Settings {
   int win_width = 920;
   int win_height = 640;
   bool maximized = false;
+  // GPU rendering loads the OpenGL/Vulkan drivers (70+ MB). Off by default:
+  // a text editor renders fine on the CPU. Takes effect on the next start.
+  bool gpu_rendering = false;
 
   void load();
   void save() const;
