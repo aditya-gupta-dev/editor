@@ -102,7 +102,7 @@ void apply_appearance() {
     color_scheme::force(A.dark ? 1 : 0);
   }
   PangoFontDescription* font = editor_font();
-  gtk_css_provider_load_from_string(A.css, style_css(current_colors(), font).c_str());
+  gtk_css_provider_load_from_string(A.css, style_css(current_colors(), font, A.settings.desktop_ui_font).c_str());
   EditorLook look = current_look(font);
   for_each_editor([&](EditorWindow* e) { editor_window_set_look(e, look); });
   pango_font_description_free(font);
@@ -386,8 +386,10 @@ int main(int argc, char** argv) {
 #endif
   A.settings.load();
   // The CPU renderer skips loading the GPU drivers, which are most of a GTK 4 app's memory.
-  // An explicit GSK_RENDERER in the environment still wins.
-  if (!A.settings.gpu_rendering) g_setenv("GSK_RENDERER", "cairo", FALSE);
+  // An explicit GSK_RENDERER in the environment still wins. Broadway has its own renderer.
+  const char* backend = g_getenv("GDK_BACKEND");
+  if (!A.settings.gpu_rendering && !(backend && strstr(backend, "broadway")))
+    g_setenv("GSK_RENDERER", "cairo", FALSE);
   A.app = gtk_application_new(kAppId, G_APPLICATION_HANDLES_OPEN);
   g_signal_connect(A.app, "startup", G_CALLBACK(on_startup), nullptr);
   g_signal_connect(A.app, "shutdown", G_CALLBACK(on_shutdown), nullptr);

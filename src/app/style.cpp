@@ -18,7 +18,8 @@ std::string trim(const std::string& s) {
   return s.substr(a, s.find_last_not_of(" \t") - a + 1);
 }
 
-std::string font_css(const PangoFontDescription* f) {
+// "font-family: ..." for f's families, monospace as the fallback.
+std::string family_css(const PangoFontDescription* f) {
   std::string families;
   const char* family = pango_font_description_get_family(f);
   gchar** parts = g_strsplit(family ? family : "monospace", ",", -1);
@@ -34,14 +35,17 @@ std::string font_css(const PangoFontDescription* f) {
   }
   g_strfreev(parts);
   families += "monospace";
+  return "font-family: " + families + ";";
+}
 
+std::string font_css(const PangoFontDescription* f) {
   char size[G_ASCII_DTOSTR_BUF_SIZE];  // locale-independent decimal point
   g_ascii_formatd(size, sizeof size, "%.2f", pango_font_description_get_size(f) / (double)PANGO_SCALE);
   bool absolute = pango_font_description_get_size_is_absolute(f);
   int weight = std::clamp((int)pango_font_description_get_weight(f), 100, 1000);
   PangoStyle style = pango_font_description_get_style(f);
   const char* style_str = style == PANGO_STYLE_ITALIC ? "italic" : style == PANGO_STYLE_OBLIQUE ? "oblique" : "normal";
-  return "font-family: " + families + "; font-size: " + size + (absolute ? "px" : "pt") +
+  return family_css(f) + " font-size: " + size + (absolute ? "px" : "pt") +
          "; font-weight: " + std::to_string(weight) + "; font-style: " + style_str + ";";
 }
 
@@ -67,10 +71,11 @@ window.ed-window headerbar button {
 }
 window.ed-window headerbar button:hover { background: {{hover}}; }
 window.ed-window headerbar button:active, window.ed-window headerbar button:checked { background: {{active}}; }
-.ed-title { font-weight: 600; }
+.ed-title { font-weight: bold; }  /* GTK loads bold anyway; 600 would load a third font file */
 .ed-dirty { color: {{accent}}; font-size: 0.7em; }
 
 textview.ed-view, textview.ed-view > text { background-color: {{bg}}; color: {{fg}}; caret-color: {{accent}}; }
+{{ui_font}}
 textview.ed-view { {{font}} }
 textview.ed-view > text > selection { background-color: {{selection}}; color: {{fg}}; }
 textview.ed-view > border, linegutter, scrolledwindow.ed-scroll { background-color: {{bg}}; }
@@ -112,7 +117,10 @@ tooltip, tooltip.background { background-color: {{pop}}; color: {{pop_fg}}; bord
 
 }  // namespace
 
-std::string style_css(const palette::Colors& p, const PangoFontDescription* font) {
+std::string style_css(const palette::Colors& p, const PangoFontDescription* font, bool desktop_ui_font) {
+  // The chrome uses the editor's font family and weight at the desktop's UI size, so only one
+  // font family is loaded. A second (often variable) UI font costs several MB of memory.
+  std::string ui_font = desktop_ui_font ? "" : "window.ed-window, popover, tooltip, window.dialog { " + family_css(font) + " font-weight: " + std::to_string(std::clamp((int)pango_font_description_get_weight(font), 100, 1000)) + "; }";
   return fill(kTemplate, {
                              {"bg", to_css(p.bg)},
                              {"fg", to_css(p.fg)},
@@ -135,6 +143,7 @@ std::string style_css(const palette::Colors& p, const PangoFontDescription* font
                              {"pop", to_css(p.popover_bg)},
                              {"shadow", p.dark ? "rgba(0,0,0,0.45)" : "rgba(0,0,0,0.15)"},
                              {"font", font_css(font)},
+                             {"ui_font", ui_font},
                          });
 }
 

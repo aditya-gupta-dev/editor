@@ -430,7 +430,13 @@ GtkWidget* build_header(E* e, const EditorParams& p) {
     GtkWidget* menu_btn = gtk_menu_button_new();
     gtk_menu_button_set_icon_name(GTK_MENU_BUTTON(menu_btn), "open-menu-symbolic");
     gtk_menu_button_set_primary(GTK_MENU_BUTTON(menu_btn), TRUE);
-    gtk_menu_button_set_menu_model(GTK_MENU_BUTTON(menu_btn), p.menu);
+    // The popover and its items are built on first open, not with every window (~0.7 MB).
+    gtk_menu_button_set_create_popup_func(
+        GTK_MENU_BUTTON(menu_btn),
+        [](GtkMenuButton* b, gpointer menu) {
+          if (!gtk_menu_button_get_menu_model(b)) gtk_menu_button_set_menu_model(b, G_MENU_MODEL(menu));
+        },
+        g_object_ref(p.menu), g_object_unref);
     gtk_widget_set_tooltip_text(menu_btn, "Menu (F10)");
     gtk_header_bar_pack_end(GTK_HEADER_BAR(header), menu_btn);
   }

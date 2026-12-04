@@ -48,10 +48,33 @@ Everything else is in the menu (F10): line numbers, current-line highlight,
 status bar, theme (Follow System / Light / Dark), indentation, and font.
 Settings are kept in `~/.config/editor/settings.ini`.
 
-It renders on the CPU by default, which keeps it around 50 MB (about 20 MB of
-it unique to the editor; the rest is GTK libraries shared with other apps).
-GPU rendering loads the graphics drivers and roughly doubles that; turn it on
-with `gpu_rendering=true` in the settings file, or `GSK_RENDERER=ngl editor`.
+## Memory
+
+A window with a small file uses about 53 MB (RSS); about 15 MB of that is the
+editor's own, the rest is GTK libraries and fonts shared with other apps. A
+bare GTK 4 window with a text view uses about 54 MB, so this is close to the
+floor for GTK. The window's pixel buffer is the largest single piece (about 8 MB
+for a full-screen 1080p window). A 12 MB, 200,000-line file brings it to about
+88 MB.
+
+How it stays there:
+
+- It renders on the CPU. GPU rendering loads the OpenGL/Vulkan drivers, which
+  costs 70+ MB.
+- The title, menus and status bar use the editor's font family and weight, so
+  only one font family is loaded. A second UI font, especially a variable one,
+  costs several MB.
+- The menu is built the first time it opens, not with every window.
+- glibc's malloc keeps at most two heaps, and freed memory goes back to the
+  OS after a file is replaced or a window closes.
+
+Two settings in `~/.config/editor/settings.ini` change this; both take effect on
+the next start:
+
+| Key | Default | Effect |
+|---|---|---|
+| `gpu_rendering` | `false` | `true` renders on the GPU (or run `GSK_RENDERER=ngl editor`) |
+| `desktop_ui_font` | `false` | `true` keeps the desktop's UI font for the chrome |
 
 ## Where the colors come from
 

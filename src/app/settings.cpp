@@ -64,6 +64,7 @@ void Settings::load() {
   get_int("window_height", win_height);
   get_bool("maximized", maximized);
   get_bool("gpu_rendering", gpu_rendering);
+  get_bool("desktop_ui_font", desktop_ui_font);
   g_key_file_free(kf);
 
   tab_width = std::clamp(tab_width, 1, 16);
@@ -86,6 +87,7 @@ void Settings::save() const {
   g_key_file_set_integer(kf, kGroup, "window_height", win_height);
   g_key_file_set_boolean(kf, kGroup, "maximized", maximized);
   g_key_file_set_boolean(kf, kGroup, "gpu_rendering", gpu_rendering);
+  g_key_file_set_boolean(kf, kGroup, "desktop_ui_font", desktop_ui_font);
 
   std::string path = config_path();
   char* dir = g_path_get_dirname(path.c_str());

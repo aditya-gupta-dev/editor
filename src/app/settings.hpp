@@ -23,6 +23,9 @@ struct Settings {
   // GPU rendering loads the OpenGL/Vulkan drivers (70+ MB). Off by default:
   // a text editor renders fine on the CPU. Takes effect on the next start.
   bool gpu_rendering = false;
+  // The chrome (title, menus, status bar) uses the editor's font family by default, so only
+  // one font family is loaded; true keeps the desktop's UI font (a few MB more).
+  bool desktop_ui_font = false;
 
   void load();
   void save() const;
