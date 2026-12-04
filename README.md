@@ -1,10 +1,12 @@
-# Editor
+# <img src="data/icons/local.editor.Editor.svg" width="32" height="32" align="absmiddle" alt=""> Editor
 
 A small, fast text editor for Linux that takes its colors from your desktop.
 On Hyprland with matugen/wallust/pywal it follows your wallpaper's palette,
 light and dark, every time it opens (and live when the palette changes).
 
 Built with GTK 4 and C++17. Nothing else is needed.
+
+![Editor screenshot](data/screenshot.png)
 
 ## Build
 
