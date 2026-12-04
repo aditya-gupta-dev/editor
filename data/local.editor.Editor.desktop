@@ -1,0 +1,13 @@
+[Desktop Entry]
+Type=Application
+Name=Editor
+GenericName=Text Editor
+Comment=Edit text files
+Exec=editor %F
+Icon=local.editor.Editor
+Terminal=false
+StartupNotify=true
+StartupWMClass=local.editor.Editor
+Categories=Utility;TextEditor;
+MimeType=text/plain;
+Keywords=text;editor;notes;code;
